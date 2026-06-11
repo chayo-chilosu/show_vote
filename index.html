@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ผลคะแนนเลือกตั้งเรียลไทม์</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .candidate-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .candidate-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.3s ease;
+        }
+        
+        .candidate-item:last-child {
+            border-bottom: none;
+        }
+
+        .candidate-item:hover {
+            background-color: #f9f9f9;
+        }
+
+        .candidate-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 20px;
+            border: 2px solid #ddd;
+        }
+
+        .candidate-info {
+            flex-grow: 1;
+        }
+
+        .candidate-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .candidate-score {
+            font-size: 1.1em;
+            color: #777;
+            margin-top: 5px;
+        }
+
+        .score-bar-container {
+            width: 100%;
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .score-bar {
+            height: 100%;
+            background-color: #4CAF50;
+            transition: width 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 ผลคะแนนเลือกตั้งเรียลไทม์</h1>
+        <ul class="candidate-list" id="candidate-list">
+            </ul>
+    </div>
+
+    <script>
+        // ใส่ URL ของ Google Apps Script 
+		const API_URL = 'https://script.google.com/macros/s/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'; 
+
+        const candidateList = document.getElementById('candidate-list');
+
+        async function fetchAndRenderData() {
+            try {
+                const response = await fetch(API_URL);
+                const candidates = await response.json();
+                
+                if (candidates.length === 0) {
+                    candidateList.innerHTML = '<p style="text-align: center;">ไม่มีข้อมูลผู้สมัคร</p>';
+                    return;
+                }
+
+                // หาคะแนนสูงสุดเพื่อใช้ในการคำนวณความยาวของกราฟแท่ง
+                const maxScore = candidates[0].score;
+
+                candidateList.innerHTML = ''; // เคลียร์รายการเดิม
+                candidates.forEach(candidate => {
+                    const listItem = document.createElement('li');
+                    listItem.classList.add('candidate-item');
+
+                    // คำนวณความยาวของกราฟแท่ง
+                    const barWidth = (candidate.score / maxScore) * 100;
+
+                    listItem.innerHTML = `
+                        <img src="${candidate.image}" alt="${candidate.name}" class="candidate-image">
+                        <div class="candidate-info">
+                            <div class="candidate-name">${candidate.name}</div>
+                            <div class="candidate-score">คะแนน: ${candidate.score.toLocaleString()}</div>
+                            <div class="score-bar-container">
+                                <div class="score-bar" style="width: ${barWidth}%;"></div>
+                            </div>
+                        </div>
+                    `;
+                    candidateList.appendChild(listItem);
+                });
+
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                candidateList.innerHTML = '<p style="text-align: center; color: red;">ไม่สามารถดึงข้อมูลได้ โปรดลองใหม่อีกครั้งในภายหลัง</p>';
+            }
+        }
+
+        // ดึงข้อมูลครั้งแรก
+        fetchAndRenderData();
+
+        // ดึงข้อมูลทุกๆ 5 วินาที เพื่อการอัปเดตแบบเรียลไทม์
+        setInterval(fetchAndRenderData, 5000); 
+    </script>
+</body>
+</html>
